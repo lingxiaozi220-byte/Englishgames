@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Phonics自然拼读大闯关！</title>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { 
+            margin: 0; 
+            padding: 0; 
+            background: #e0f7fa; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            user-select: none; 
+            text-align: center; 
+            overflow: hidden;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+        }
+        #game-container { 
+            width: 100vw; 
+            height: 100vh; 
+            position: relative; 
+            background: linear-gradient(180deg, #81d4fa, #e0f7fa); 
+        }
+        .screen { 
+            width: 100%; 
+            height: 100%; 
+            display: none; 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            padding: 20px;
+        }
+        .active { 
+            display: block;
+        }
+        .flex-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+        h1 { 
+            color: #01579b; 
+            margin: 10px 0; 
+            font-size: 24px;
+            text-shadow: 1px 1px 2px #fff; 
+        }
+        p {
+            font-size: 14px;
+            color: #37474f;
+            margin: 5px 0 15px 0;
+        }
+        
+        /* 按钮与通用 */
+        .btn { 
+            padding: 12px 28px; 
+            background: #ff9800; 
+            color: white; 
+            font-size: 20px; 
+            border: none; 
+            border-radius: 25px; 
+            cursor: pointer; 
+            box-shadow: 0 5px #e65100; 
+            margin-top: 15px; 
+            font-weight: bold;
+        }
+        .btn:active { 
+            box-shadow: 0 2px #e65100; 
+            transform: translateY(3px); 
+        }
+
+        /* 第一关：手指山 */
+        .mountain-container { 
+            width: 100%; 
+            max-width: 360px; 
+            height: 240px; 
+            background: #8d6e63; 
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0; 
+            position: relative; 
+            margin: 20px auto; 
+            box-shadow: inset 0 8px #a1887f; 
+        }
+        .finger { 
+            position: absolute; 
+            width: 35px; 
+            height: 85px; 
+            background: #a1887f; 
+            border-radius: 20px 20px 0 0; 
+            bottom: 80px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 20px; 
+            color: #fff; 
+            font-weight: bold; 
+            border-top: 4px solid #d7ccc8; 
+        }
+        .cave { 
+            position: absolute; 
+            bottom: 0; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            width: 70px; 
+            height: 70px; 
+            background: #3e2723; 
+            border-radius: 35px 35px 0 0; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            color: #fff; 
+            font-size: 28px; 
+            font-weight: bold; 
+        }
+        .stone-options { 
+            display: flex; 
+            justify-content: center;
+            gap: 15px; 
+            margin-top: 25px; 
+        }
+        .stone { 
+            width: 55px; 
+            height: 55px; 
+            background: #757575; 
+            border-radius: 12px; 
+            border: 3px solid #424242; 
+            color: white; 
+            font-size: 24px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            cursor: pointer; 
+            box-shadow: 0 4px #424242; 
+        }
+        .stone:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px #424242;
+        }
+        
+        /* 第二关：摘桃子 */
+        .orchard { 
+            width: 100%; 
+            max-width: 380px;
+            height: 50vh; 
+            position: relative; 
+            overflow: hidden; 
+            background: #a5d6a7; 
+            border-radius: 15px; 
+            margin: 0 auto;
+            border: 3px solid #cef2ce;
+        }
+        .tree { 
+            width: 100%; 
+            height: 100%; 
+            position: relative;
+        }
+        .peach-cloud {
+            width: 100px;
+            height: 100px;
+            background: #2e7d32;
+            border-radius: 50%;
+            position: absolute;
+            top: 20px;
+            animation: moveTree 3.5s infinite alternate ease-in-out;
+        }
+        @keyframes moveTree { 
+            0% { left: 5%; } 
+            100% { left: 65%; } 
+        }
+        .peach { 
+            width: 42px; 
+            height: 42px; 
+            background: #ffb74d; 
+            border-radius: 50% 50% 50% 40%; 
+            border: 2px solid #f57c00; 
+            position: absolute; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 14px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            color: #5d4037; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+        .basket { 
+            width: 160px; 
+            height: 70px; 
+            background: #d7ccc8; 
+            border: 4px solid #8d6e63; 
+            border-radius: 0 0 20px 20px; 
+            margin: 15px auto 0 auto;
+            display: flex; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+            align-items: center; 
+            padding: 5px; 
+        }
+        .basket .peach {
+            position: static !important;
+            width: 25px;
+            height: 25px;
+            font-size: 9px;
+            margin: 2px;
+        }
+
+        /* 第三关：如意门 */
+        .door-frame { 
+            width: 220px; 
+            height: 300px; 
+            background: #4e342e; 
+            border: 5px solid #d84315; 
+            border-radius: 15px 15px 0 0; 
+            position: relative; 
+            margin: 10px auto; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            color: white; 
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3); 
+        }
+        .door-chinese { 
+            font-size: 32px; 
+            margin-bottom: 15px; 
+            color: #ffeb3b; 
+            text-shadow: 2px 2px #000; 
+            font-weight: bold;
+        }
+        .key-container { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 8px; 
+            width: 85%; 
+        }
+        .key-btn { 
+            padding: 8px; 
+            background: #ffb74d; 
+            border: 2px solid #f57c00; 
+            border-radius: 8px; 
+            font-size: 18px; 
+            font-weight: bold; 
+            color: #3e2723; 
+            cursor: pointer; 
+            box-shadow: 0 3px #ef6c00;
+        }
+        .key-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px #ef6c00;
+        }
+        .lightning { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(255,235,59,0.85); 
+            display: none; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 40px; 
+            color: #d84315; 
+            font-weight: bold; 
+            z-index: 10; 
+            border-radius: 10px 10px 0 0;
+        }
+        
+        /* 微信内置提示遮罩 */
+        #audio-notice {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            z-index: 999;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+<div id="audio-notice">🔊 已开启手机声音优化</div>
+
+<div id="game-container">
+    <!-- 欢迎界面 -->
+    <div id="screen-welcome" class="screen active">
+        <div class="flex-center">
+            <h1 style="font-size: 28px; margin-bottom: 5px;">✨ Phonics ✨<br>魔法语音大冒险</h1>
+            <p style="padding: 0 20px; font-size: 15px;">亲爱的宝贝，请确保手机<b>未静音</b>且调大音量哦！点击下方按钮开启魔法声音吧！</p>
+            <button class="btn" style="font-size: 22px; padding: 15px 40px;" onclick="unlockAndStart()">开启探险 🚀</button>
+        </div>
+    </div>
+
+    <!-- 第一关：手指山 -->
+    <div id="screen-l1" class="screen">
+        <h1>第一关：补全手指山 ⛰️</h1>
+        <p>点击下方的石头卡片，填入正确的手指山峰！</p>
+        <div class="mountain-container">
+            <div class="finger" style="left: 20px; height: 95px;">a</div>
+            <div id="f2" class="finger" style="left: 85px; height: 120px; background: #e0a899;">?</div>
+            <div class="finger" style="left: 150px; height: 130px;">i</div>
+            <div id="f4" class="finger" style="left: 215px; height: 115px; background: #e0a899;">?</div>
+            <div id="f5" class="finger" style="left: 280px; height: 90px; background: #e0a899; flex-direction: column;"><span style="font-size:14px;">u</span><span id="f5-k">?</span></div>
+            <div class="cave">n</div>
+        </div>
+        <div class="stone-options" id="l1-stones">
+            <div class="stone" onclick="fillFinger('e')">e</div>
+            <div class="stone" onclick="fillFinger('o')">o</div>
+            <div class="stone" onclick="fillFinger('k')">k</div>
+        </div>
+        <div style="height: 60px; margin-top: 15px;">
+            <button id="l1-next" class="btn" style="display:none; margin: 0 auto;" onclick="nextScreen('screen-l2')">进入第二关 🍑</button>
+        </div>
+    </div>
+
+    <!-- 第二关：摘桃子 -->
+    <div id="screen-l2" class="screen">
+        <h1>第二关：金桃捕手 🍑</h1>
+        <p>看准时机！点击会动的树上正确的金桃放入篮子！</p>
+        <div class="orchard" id="orchard">
+            <div class="peach-cloud" id="moving-tree">
+                <!-- 桃子由JS动态附着在移动的树上 -->
+            </div>
+        </div>
+        <div class="basket" id="basket">🛒 篮子</div>
+        <div style="height: 60px; margin-top: 10px;">
+            <button id="l2-next" class="btn" style="display:none; margin: 0 auto;" onclick="nextScreen('screen-l3')">进入第三关 🚪</button>
+        </div>
+    </div>
+
+    <!-- 第三关：如意门 -->
+    <div id="screen-l3" class="screen">
+        <h1>第三关：魔法如意门 🚪 (<span id="door-num">1</span>/15)</h1>
+        <p>看中文，点击正确的英文钥匙开门并听拼读！</p>
+        <div class="door-frame">
+            <div class="lightning" id="lightning">⚡ 轰隆！</div>
+            <div class="door-chinese" id="door-cn">和</div>
+            <div class="key-container" id="key-box">
+                <!-- 钥匙由JS动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 通关全胜界面 -->
+    <div id="screen-win" class="screen">
+        <div class="flex-center">
+            <h1 style="font-size: 36px; color: #e65100;">🏆 完美通关 🏆</h1>
+            <p style="font-size: 18px; color: #2e7d32; font-weight: bold; padding: 0 20px;">你太厉害了！所有的发音和单词都难不倒你！给你点亮5颗星！</p>
+            <p style="font-size: 30px; margin: 10px 0;">⭐⭐⭐⭐⭐</p>
+            <button class="btn" onclick="location.reload()">再玩一次 🔄</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 移动端/微信音频关键解决方案：
+    // 使用有道或谷歌的在线高清晰、高稳定真人美式发音接口，避免手机系统自带TTS引擎缺失或没有声音的问题！
+    // 同时在第一次用户点击时激活整页的声音通道。
+    function speak(text) {
+        if (!text) return;
+        
+        // 特殊字母组合发音微调，使其更符合自然拼读组合读音
+        let queryText = text;
+        if (text === 'an') queryText = 'an';
+        if (text === 'en') queryText = 'en';
+        if (text === 'in') queryText = 'in';
+        if (text === 'on') queryText = 'on';
+        if (text === 'un') queryText = 'un';
+        if (text === 'kn') queryText = 'n'; // kn发/n/的音
+        
+        // 创建高质量网络语音元素
+        let audioUrl = "https://dict.youdao.com/dictvoice?type=2&audio=" + encodeURIComponent(queryText);
+        let audio = new Audio(audioUrl);
+        
+        // 手机/微信专属：在微信内置环境下强制触发播放
+        audio.play().catch(function(err) {
+            // 如果被浏览器拦截，尝试使用原生SpeechSynthesis兜底
+            if ('speechSynthesis' in window) {
+                var utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.75;
+                window.speechSynthesis.speak(utterance);
+            }
+        });
+    }
+
+    // 手机端交互解锁：用户第一次点击“开始探险”按钮时，播放一个静音/微弱音频，解锁全网音视频权限
+    function unlockAndStart() {
+        speak('hello'); // 预热音频通道
+        nextScreen('screen-l1');
+    }
+
+    // 切换屏幕
+    function nextScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+        if(screenId === 'screen-l2') { initLevel2(); }
+        if(screenId === 'screen-l3') { initLevel3(); }
+    }
+
+    // --- 第一关逻辑 ---
+    let l1_slots = { e: false, o: false, k: false };
+    function fillFinger(letter) {
+        if(letter === 'e' && !l1_slots.e) { document.getElementById('f2').innerText = 'e'; l1_slots.e = true; document.getElementById('f2').style.background = '#a1887f'; speak('en'); }
+        if(letter === 'o' && !l1_slots.o) { document.getElementById('f4').innerText = 'o'; l1_slots.o = true; document.getElementById('f4').style.background = '#a1887f'; speak('on'); }
+        if(letter === 'k' && !l1_slots.k) { document.getElementById('f5-k').innerText = 'k'; l1_slots.k = true; document.getElementById('f5').style.background = '#a1887f'; speak('kn'); }
+        
+        if(l1_slots.e && l1_slots.o && l1_slots.k) {
+            setTimeout(() => {
+                alert("🎉 太棒了！手指山补齐啦！听一听六个小星星的发音组合吧！");
+                playSequence(['an', 'en', 'in', 'on', 'un', 'kn'], () => {
+                    document.getElementById('l1-next').style.display = 'block';
+                });
+            }, 300);
+        }
+    }
+
+    function playSequence(arr, callback) {
+        let idx = 0;
+        function doNext() {
+            if(idx < arr.length) {
+                speak(arr[idx]);
+                idx++;
+                setTimeout(doNext, 1200);
+            } else if (callback) {
+                callback();
+            }
+        }
+        doNext();
+    }
+
+    // --- 第二关逻辑 ---
+    const correctPeaches = ['an', 'en', 'in', 'on', 'un', 'kn'];
+    const wrongPeaches = ['pn', 'cn', 'tn', 'ln', 'sh', 'ch', 'th', 'wh'];
+    let collectedCount = 0;
+
+    function initLevel2() {
+        const tree = document.getElementById('moving-tree');
+        tree.innerHTML = '';
+        collectedCount = 0;
+        document.getElementById('basket').innerHTML = '🛒 篮子';
+        document.getElementById('l2-next').style.display = 'none';
+
+        let allPeaches = [...correctPeaches, ...wrongPeaches.slice(0, 4)];
+        allPeaches.sort(() => Math.random() - 0.5);
+
+        // 手机屏幕适配：将桃子精细排布在树冠内部
+        allPeaches.forEach((text, index) => {
+            let p = document.createElement('div');
+            p.className = 'peach';
+            p.innerText = text;
+            
+            // 环形随机排布在树冠内
+            let angle = (index / allPeaches.length) * Math.PI * 2;
+            let radius = 25 + Math.random() * 15;
+            p.style.left = 30 + Math.cos(angle) * radius + 'px';
+            p.style.top = 30 + Math.sin(angle) * radius + 'px';
+            
+            p.ontouchstart = function(e) {
+                e.preventDefault();
+                handlePeachClick(p, text);
+            };
+            p.onclick = function(e) {
+                handlePeachClick(p, text);
+            };
+            tree.appendChild(p);
+        });
+    }
+
+    function handlePeachClick(p, text) {
+        if (p.style.pointerEvents === 'none') return;
+        p.style.pointerEvents = 'none';
+
+        if(correctPeaches.includes(text)) {
+            p.style.background = '#ffd700'; // 变成金子桃子
+            p.style.borderColor = '#ffaa00';
+            speak(text);
+            
+            // 克隆放入篮子中
+            let clone = p.cloneNode(true);
+            document.getElementById('basket').appendChild(clone);
+            p.style.visibility = 'hidden';
+            
+            collectedCount++;
+            if(collectedCount >= 6) {
+                setTimeout(() => {
+                    alert("✨ 哇！金桃装满篮子变成了一大堆金子！准备开始逐一点读复习喽！");
+                    playSequence(correctPeaches, () => {
+                        document.getElementById('l2-next').style.display = 'block';
+                    });
+                }, 500);
+            }
+        } else {
+            p.style.background = '#9e9e9e'; // 变成大石头
+            p.style.borderColor = '#616161';
+            p.innerText = '🪨';
+            speak('stone');
+        }
+    }
+
+    // --- 第三关逻辑 ---
+    const wordList = [
+        {cn: '和', en: 'and', al: ['hand', 'ant']},
+        {cn: '手', en: 'hand', al: ['and', 'head']},
+        {cn: '坦克', en: 'tank', al: ['thank', 'pink']},
+        {cn: '钢笔', en: 'pen', al: ['ten', 'pin']},
+        {cn: '十', en: 'ten', al: ['pen', 'net']},
+        {cn: '在…里面', en: 'in', al: ['on', 'ink']},
+        {cn: '粉色', en: 'pink', al: ['ink', 'tank']},
+        {cn: '墨水', en: 'ink', al: ['pink', 'in']},
+        {cn: '在…上面', en: 'on', al: ['in', 'no']},
+        {cn: '和尚', en: 'monk', al: ['monkey', 'pond']},
+        {cn: '池塘', en: 'pond', al: ['pink', 'fun']},
+        {cn: '有趣', en: 'fun', al: ['sun', 'run']},
+        {cn: '太阳', en: 'sun', al: ['run', 'fun']},
+        {cn: '跑', en: 'run', al: ['sun', 'fun']},
+        {cn: '打结', en: 'knot', al: ['knee', 'know']}
+    ];
+    let currentDoor = 0;
+
+    function initLevel3() {
+        if(currentDoor >= wordList.length) {
+            nextScreen('screen-win');
+            return;
+        }
+        document.getElementById('door-num').innerText = currentDoor + 1;
+        let data = wordList[currentDoor];
+        document.getElementById('door-cn').innerText = data.cn;
+        
+        let choices = [data.en, ...data.al];
+        choices.sort(() => Math.random() - 0.5);
+
+        let box = document.getElementById('key-box');
+        box.innerHTML = '';
+        choices.forEach(word => {
+            let b = document.createElement('button');
+            b.className = 'key-btn';
+            b.innerText = word;
+            
+            let triggered = false;
+            let checkAnswer = function() {
+                if (triggered) return;
+                triggered = true;
+                if(word === data.en) {
+                    speak(word); // 自然拼读高清晰美音发音
+                    currentDoor++;
+                    setTimeout(initLevel3, 1100);
+                } else {
+                    let lt = document.getElementById('lightning');
+                    lt.style.display = 'flex';
+                    speak('wrong');
+                    setTimeout(() => {
+                        lt.style.display = 'none';
+                        triggered = false;
+                    }, 800);
+                }
+            };
+            
+            b.ontouchstart = function(e) {
+                e.preventDefault();
+                checkAnswer();
+            };
+            b.onclick = function() {
+                checkAnswer();
+            };
+            box.appendChild(b);
+        });
+    }
+
+    // 微信内置H5兼容激活
+    document.addEventListener("WeMixinReady", function () {
+        speak('ready');
+    }, false);
+</script>
+</body>
+</html>
